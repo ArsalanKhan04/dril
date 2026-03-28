@@ -31,7 +31,8 @@ pub enum Screen {
         runner: Box<DrillRunner>,
     },
     DrillComplete {
-        drill_id: String,
+        drill_title: String,
+        objective: String,
         keystrokes: u32,
         optimal: Option<u32>,
         elapsed_secs: f64,
@@ -71,13 +72,42 @@ pub fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> Result<()> 
     ];
 
     let progress = ProgressStore::load()?;
-    let welcome_content = loader::load_content("content/welcome.md")?;
+
+    // Restore last position or start at welcome screen
+    let initial_screen = if let Some((mi, di)) = progress.last_position {
+        if mi < modules.len() {
+            let module = &modules[mi];
+            if let Ok(drills) = loader::load_drills(&module.drill_file) {
+                let di = di.min(drills.len().saturating_sub(1));
+                Screen::DrillMenu {
+                    module_index: mi,
+                    selected: di,
+                    drills,
+                }
+            } else {
+                let content = loader::load_content("content/welcome.md")?;
+                Screen::Welcome {
+                    scroll_offset: 0,
+                    content,
+                }
+            }
+        } else {
+            let content = loader::load_content("content/welcome.md")?;
+            Screen::Welcome {
+                scroll_offset: 0,
+                content,
+            }
+        }
+    } else {
+        let content = loader::load_content("content/welcome.md")?;
+        Screen::Welcome {
+            scroll_offset: 0,
+            content,
+        }
+    };
 
     let mut app = App {
-        screen: Screen::Welcome {
-            scroll_offset: 0,
-            content: welcome_content,
-        },
+        screen: initial_screen,
         modules,
         progress,
         should_quit: false,
@@ -91,7 +121,9 @@ pub fn run(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>) -> Result<()> 
 
         if event::poll(Duration::from_millis(50))? {
             if let Event::Key(key) = event::read()? {
-                handle_input(&mut app, key)?;
+                if key.kind == crossterm::event::KeyEventKind::Press {
+                    handle_input(&mut app, key)?;
+                }
             }
         }
     }
@@ -108,10 +140,13 @@ fn max_scroll(content: &str) -> u16 {
 }
 
 fn handle_input(app: &mut App, key: crossterm::event::KeyEvent) -> Result<()> {
-    // Global quit: Ctrl+Q from any screen
+    // Global quit: Ctrl+Q from non-drill screens only
+    // (RunningDrill handles Ctrl+Q itself to return to menu, not exit app)
     if key.code == KeyCode::Char('q') && key.modifiers == KeyModifiers::CONTROL {
-        app.should_quit = true;
-        return Ok(());
+        if !matches!(app.screen, Screen::RunningDrill { .. }) {
+            app.should_quit = true;
+            return Ok(());
+        }
     }
 
     match &mut app.screen {
@@ -146,6 +181,13 @@ fn handle_input(app: &mut App, key: crossterm::event::KeyEvent) -> Result<()> {
                 let content = loader::load_content(&module.intro_file)?;
                 app.screen = Screen::ModuleIntro {
                     module_index: mi,
+                    scroll_offset: 0,
+                    content,
+                };
+            }
+            KeyCode::Esc => {
+                let content = loader::load_content("content/welcome.md")?;
+                app.screen = Screen::Welcome {
                     scroll_offset: 0,
                     content,
                 };
@@ -198,6 +240,7 @@ fn handle_input(app: &mut App, key: crossterm::event::KeyEvent) -> Result<()> {
                 let mi = *module_index;
                 let si = *selected;
                 let ds = drills.clone();
+                app.progress.last_position = Some((mi, si));
                 app.stashed_menu = Some((mi, si, ds));
                 let runner = Box::new(DrillRunner::new(drill));
                 app.screen = Screen::RunningDrill { runner };
@@ -223,6 +266,10 @@ fn handle_input(app: &mut App, key: crossterm::event::KeyEvent) -> Result<()> {
                             app.screen = Screen::ModuleMenu { selected: 0 };
                         }
                     }
+                    DrillResult::Reset => {
+                        let new_runner = Box::new(DrillRunner::new(runner.drill.clone()));
+                        app.screen = Screen::RunningDrill { runner: new_runner };
+                    }
                     DrillResult::Success {
                         keystrokes,
                         elapsed,
@@ -231,7 +278,8 @@ fn handle_input(app: &mut App, key: crossterm::event::KeyEvent) -> Result<()> {
                         let stars = calculate_stars(keystrokes, optimal);
                         app.progress.record(&runner.drill.id, stars, keystrokes);
                         app.screen = Screen::DrillComplete {
-                            drill_id: runner.drill.id.clone(),
+                            drill_title: runner.drill.title.clone(),
+                            objective: runner.drill.objective.description.clone(),
                             keystrokes,
                             optimal,
                             elapsed_secs: elapsed.as_secs_f64(),

@@ -1,239 +1,349 @@
+# Phase 1: Navigation (keymap visible)
+
 [[drill]]
-id = "shell-ctrl-a"
+id = "shell-rl-nav-bol"
 module = "1.1"
-title = "Beginning of Line"
+title = "Go to Beginning"
 mode = "simulation"
-drill_type = "keystroke"
+drill_type = "readline"
 difficulty = 1
 
+[drill.setup]
+line = "echo hello world"
+cursor_col = 16
+show_keymap = true
+
 [drill.objective]
-description = "Press the key to move cursor to the beginning of the line"
-answer_display = "Ctrl+A"
+description = "Move the cursor to the beginning of the line"
+optimal_keystrokes = 1
 
 [drill.success]
-keystroke = { code = "Char", char = "a", modifiers = ["Control"] }
+cursor_column = 0
 
 [drill.hints]
-1 = "This is a readline shortcut"
-2 = "It uses the Ctrl modifier"
-3 = "Ctrl+A"
+1 = "There's a Ctrl shortcut that jumps to the start"
+2 = "Ctrl+A"
 
 [[drill]]
-id = "shell-ctrl-e"
+id = "shell-rl-nav-eol"
 module = "1.1"
-title = "End of Line"
+title = "Go to End"
 mode = "simulation"
-drill_type = "keystroke"
+drill_type = "readline"
 difficulty = 1
 
+[drill.setup]
+line = "echo hello world"
+cursor_col = 0
+show_keymap = true
+
 [drill.objective]
-description = "Press the key to move cursor to the end of the line"
-answer_display = "Ctrl+E"
+description = "Move the cursor to the end of the line"
+optimal_keystrokes = 1
 
 [drill.success]
-keystroke = { code = "Char", char = "e", modifiers = ["Control"] }
+cursor_column = 16
 
 [drill.hints]
-1 = "This is a readline shortcut"
-2 = "It uses the Ctrl modifier"
-3 = "Ctrl+E"
+1 = "There's a Ctrl shortcut that jumps to the end"
+2 = "Ctrl+E"
 
 [[drill]]
-id = "shell-ctrl-w"
+id = "shell-rl-nav-word-back"
 module = "1.1"
-title = "Delete Word Backward"
+title = "Back One Word"
 mode = "simulation"
-drill_type = "keystroke"
+drill_type = "readline"
 difficulty = 1
 
+[drill.setup]
+line = "docker compose up -d"
+cursor_col = 20
+show_keymap = true
+
 [drill.objective]
-description = "Press the key to delete the word behind the cursor"
-answer_display = "Ctrl+W"
+description = "Move the cursor back one word (to the '-')"
+optimal_keystrokes = 1
 
 [drill.success]
-keystroke = { code = "Char", char = "w", modifiers = ["Control"] }
+cursor_column = 18
 
 [drill.hints]
-1 = "This deletes backward, not forward"
-2 = "It uses the Ctrl modifier"
-3 = "Ctrl+W"
+1 = "Alt shortcuts move by word"
+2 = "Alt+B moves backward one word"
 
 [[drill]]
-id = "shell-ctrl-u"
+id = "shell-rl-nav-word-fwd"
 module = "1.1"
-title = "Delete to Beginning of Line"
+title = "Forward One Word"
 mode = "simulation"
-drill_type = "keystroke"
+drill_type = "readline"
 difficulty = 1
 
+[drill.setup]
+line = "git log --oneline --graph"
+cursor_col = 0
+show_keymap = true
+
 [drill.objective]
-description = "Press the key to delete from cursor to the beginning of the line"
-answer_display = "Ctrl+U"
+description = "Move the cursor forward one word (past 'git')"
+optimal_keystrokes = 1
 
 [drill.success]
-keystroke = { code = "Char", char = "u", modifiers = ["Control"] }
+cursor_column = 4
 
 [drill.hints]
-1 = "This clears everything before the cursor"
-2 = "It uses the Ctrl modifier"
-3 = "Ctrl+U"
+1 = "Alt shortcuts move by word"
+2 = "Alt+F moves forward one word"
+
+# Phase 2: Kill/Delete (keymap visible)
 
 [[drill]]
-id = "shell-ctrl-k"
+id = "shell-rl-kill-end"
 module = "1.1"
-title = "Delete to End of Line"
+title = "Kill to End"
 mode = "simulation"
-drill_type = "keystroke"
+drill_type = "readline"
 difficulty = 1
 
+[drill.setup]
+line = "echo wrong stuff"
+cursor_col = 4
+show_keymap = true
+
 [drill.objective]
-description = "Press the key to delete from cursor to the end of the line"
-answer_display = "Ctrl+K"
+description = "Delete everything after 'echo'"
+optimal_keystrokes = 1
 
 [drill.success]
-keystroke = { code = "Char", char = "k", modifiers = ["Control"] }
+buffer_equals = { text = "echo" }
 
 [drill.hints]
-1 = "This kills text forward, not backward"
-2 = "It uses the Ctrl modifier"
-3 = "Ctrl+K"
+1 = "Ctrl+K kills from the cursor to the end of the line"
+2 = "Ctrl+K"
 
 [[drill]]
-id = "shell-ctrl-y"
+id = "shell-rl-kill-begin"
 module = "1.1"
-title = "Yank (Paste) Killed Text"
+title = "Kill to Beginning"
 mode = "simulation"
-drill_type = "keystroke"
+drill_type = "readline"
 difficulty = 1
 
+[drill.setup]
+line = "WRONG=1 ./run.sh"
+cursor_col = 8
+show_keymap = true
+
 [drill.objective]
-description = "Press the key to paste (yank) the last killed text"
-answer_display = "Ctrl+Y"
+description = "Delete everything before './run.sh'"
+optimal_keystrokes = 1
 
 [drill.success]
-keystroke = { code = "Char", char = "y", modifiers = ["Control"] }
+buffer_equals = { text = "./run.sh" }
 
 [drill.hints]
-1 = "This pastes what Ctrl+K or Ctrl+U killed"
-2 = "Think 'yank' — same concept as vim"
-3 = "Ctrl+Y"
+1 = "Ctrl+U kills from the cursor to the beginning of the line"
+2 = "Ctrl+U"
 
 [[drill]]
-id = "shell-ctrl-r"
+id = "shell-rl-kill-word"
+module = "1.1"
+title = "Kill Previous Word"
+mode = "simulation"
+drill_type = "readline"
+difficulty = 1
+
+[drill.setup]
+line = "git push origin mian"
+cursor_col = 20
+show_keymap = true
+
+[drill.objective]
+description = "Delete the last word 'mian'"
+optimal_keystrokes = 1
+
+[drill.success]
+buffer_equals = { text = "git push origin " }
+
+[drill.hints]
+1 = "Ctrl+W deletes the word behind the cursor"
+2 = "Ctrl+W"
+
+[[drill]]
+id = "shell-rl-fix-typo"
+module = "1.1"
+title = "Fix the Typo"
+mode = "simulation"
+drill_type = "readline"
+difficulty = 2
+
+[drill.setup]
+line = "git comit -m \"fix\""
+cursor_col = 18
+show_keymap = true
+
+[drill.objective]
+description = "Fix 'comit' to 'commit'"
+optimal_keystrokes = 5
+
+[drill.success]
+buffer_equals = { text = "git commit -m \"fix\"" }
+
+[drill.hints]
+1 = "Navigate backward to the typo, then insert the missing letter"
+2 = "Use Alt+B to jump back by words, or Ctrl+A then Alt+F"
+3 = "Navigate into 'comit', position cursor after 'com', type 'm'"
+
+# Phase 3: Kill Ring (keymap visible)
+
+[[drill]]
+id = "shell-rl-kill-yank"
+module = "1.1"
+title = "Kill and Yank"
+mode = "simulation"
+drill_type = "readline"
+difficulty = 2
+
+[drill.setup]
+line = "hello world"
+cursor_col = 0
+show_keymap = true
+
+[drill.objective]
+description = "Rearrange to 'world hello' using kill and yank"
+optimal_keystrokes = 5
+
+[drill.success]
+buffer_equals = { text = "world hello" }
+
+[drill.hints]
+1 = "Kill a word, move to the other end, yank it back"
+2 = "Alt+D kills the word forward, Ctrl+E goes to end, Ctrl+Y yanks"
+3 = "Alt+D (kill 'hello'), Ctrl+E (go to end), space, Ctrl+Y (paste 'hello')"
+
+[[drill]]
+id = "shell-rl-swap-args"
+module = "1.1"
+title = "Swap Arguments"
+mode = "simulation"
+drill_type = "readline"
+difficulty = 3
+
+[drill.setup]
+line = "cp dest.txt src.txt"
+cursor_col = 19
+show_keymap = true
+
+[drill.objective]
+description = "Fix the argument order to 'cp src.txt dest.txt'"
+optimal_keystrokes = 8
+
+[drill.success]
+buffer_equals = { text = "cp src.txt dest.txt" }
+
+[drill.hints]
+1 = "You need to swap the two filenames after 'cp'"
+2 = "Kill one argument, navigate, yank it in the right place"
+3 = "Ctrl+W (kill 'src.txt'), Alt+B (back over 'dest.txt'), Ctrl+Y (yank), Alt+F, space, then retype or rearrange"
+
+# Phase 4: No Training Wheels (keymap hidden)
+
+[[drill]]
+id = "shell-rl-challenge-1"
 module = "1.2"
-title = "Reverse History Search"
+title = "Reverse the Pipeline"
 mode = "simulation"
-drill_type = "keystroke"
-difficulty = 1
+drill_type = "readline"
+difficulty = 3
+
+[drill.setup]
+line = "cat access.log | grep 404 | sort | uniq -c"
+cursor_col = 43
+show_keymap = false
 
 [drill.objective]
-description = "Press the key to search backward through command history"
-answer_display = "Ctrl+R"
+description = "Move 'grep 404' to the end: 'cat access.log | sort | uniq -c | grep 404'"
+optimal_keystrokes = 11
 
 [drill.success]
-keystroke = { code = "Char", char = "r", modifiers = ["Control"] }
+buffer_equals = { text = "cat access.log | sort | uniq -c | grep 404" }
 
 [drill.hints]
-1 = "This searches your history interactively"
-2 = "'R' for reverse"
-3 = "Ctrl+R"
+1 = "You need to cut 'grep 404 | ' from the middle and paste it at the end"
+2 = "Navigate to 'grep', kill the word and the pipe, then yank at the end"
+3 = "Alt+B to navigate, Ctrl+K/Ctrl+W to kill segments, Ctrl+E then Ctrl+Y to paste"
 
 [[drill]]
-id = "shell-ctrl-l"
-module = "1.1"
-title = "Clear Screen"
+id = "shell-rl-challenge-2"
+module = "1.2"
+title = "Restructure the Command"
 mode = "simulation"
-drill_type = "keystroke"
-difficulty = 1
+drill_type = "readline"
+difficulty = 3
+
+[drill.setup]
+line = "docker run -it --rm ubuntu:latest /bin/bash"
+cursor_col = 44
+show_keymap = false
 
 [drill.objective]
-description = "Press the key to clear the terminal screen"
-answer_display = "Ctrl+L"
+description = "Change to: 'docker run -d --name web nginx:alpine'"
+optimal_keystrokes = 22
 
 [drill.success]
-keystroke = { code = "Char", char = "l", modifiers = ["Control"] }
+buffer_equals = { text = "docker run -d --name web nginx:alpine" }
 
 [drill.hints]
-1 = "This is faster than typing 'clear'"
-2 = "It uses the Ctrl modifier"
-3 = "Ctrl+L"
+1 = "Kill from after 'docker run ' and retype the new flags and image"
+2 = "Navigate to '-it', kill to end with Ctrl+K, then type the replacement"
+3 = "Alt+B x3 to reach '-it', Ctrl+K to kill rest, type '-d --name web nginx:alpine'"
 
 [[drill]]
-id = "shell-ctrl-z"
-module = "1.4"
-title = "Suspend Process"
+id = "shell-rl-challenge-3"
+module = "1.2"
+title = "Fix the Broken Find"
 mode = "simulation"
-drill_type = "keystroke"
-difficulty = 1
+drill_type = "readline"
+difficulty = 3
+
+[drill.setup]
+line = "find /var/log -naem '*.log' -mtime +30 -delet"
+cursor_col = 47
+show_keymap = false
 
 [drill.objective]
-description = "Press the key to suspend the current foreground process"
-answer_display = "Ctrl+Z"
+description = "Fix two typos: '-naem' -> '-name' and '-delet' -> '-delete'"
+optimal_keystrokes = 8
 
 [drill.success]
-keystroke = { code = "Char", char = "z", modifiers = ["Control"] }
+buffer_equals = { text = "find /var/log -name '*.log' -mtime +30 -delete" }
 
 [drill.hints]
-1 = "This suspends, not kills"
-2 = "Use 'fg' to resume after this"
-3 = "Ctrl+Z"
+1 = "There are two typos to fix — one transposition and one missing letter"
+2 = "For '-naem': navigate there and use Ctrl+T to transpose 'e' and 'm'"
+3 = "For '-delet': navigate to the end and add the missing 'e'. Use Alt+B to jump between words."
 
 [[drill]]
-id = "shell-alt-b"
-module = "1.1"
-title = "Move Back One Word"
+id = "shell-rl-challenge-4"
+module = "1.2"
+title = "Build the Pipeline"
 mode = "simulation"
-drill_type = "keystroke"
-difficulty = 2
+drill_type = "readline"
+difficulty = 3
+
+[drill.setup]
+line = "curl -s https://api.example.com/users"
+cursor_col = 37
+show_keymap = false
 
 [drill.objective]
-description = "Press the key to move the cursor backward one word"
-answer_display = "Alt+B"
+description = "Add ' | jq '.[] | .name' | sort | head -5' to the end"
+optimal_keystrokes = 36
 
 [drill.success]
-keystroke = { code = "Char", char = "b", modifiers = ["Alt"] }
+buffer_equals = { text = "curl -s https://api.example.com/users | jq '.[] | .name' | sort | head -5" }
 
 [drill.hints]
-1 = "This uses the Alt modifier, not Ctrl"
-2 = "'B' for backward"
-3 = "Alt+B"
-
-[[drill]]
-id = "shell-alt-f"
-module = "1.1"
-title = "Move Forward One Word"
-mode = "simulation"
-drill_type = "keystroke"
-difficulty = 2
-
-[drill.objective]
-description = "Press the key to move the cursor forward one word"
-answer_display = "Alt+F"
-
-[drill.success]
-keystroke = { code = "Char", char = "f", modifiers = ["Alt"] }
-
-[drill.hints]
-1 = "This uses the Alt modifier, not Ctrl"
-2 = "'F' for forward"
-3 = "Alt+F"
-
-[[drill]]
-id = "shell-alt-d"
-module = "1.1"
-title = "Delete Word Forward"
-mode = "simulation"
-drill_type = "keystroke"
-difficulty = 2
-
-[drill.objective]
-description = "Press the key to delete the word ahead of the cursor"
-answer_display = "Alt+D"
-
-[drill.success]
-keystroke = { code = "Char", char = "d", modifiers = ["Alt"] }
-
-[drill.hints]
-1 = "This deletes forward, unlike Ctrl+W which deletes backward"
-2 = "Uses Alt modifier"
-3 = "Alt+D"
+1 = "The cursor is already at the end — type the pipeline additions"
+2 = "Type: | jq '.[] | .name' | sort | head -5"

@@ -2,7 +2,6 @@ use ratatui::prelude::*;
 use ratatui::widgets::*;
 
 use crate::drill::runner::DrillRunner;
-use crate::drill::types::SuccessCondition;
 
 pub fn draw_keystroke_drill(frame: &mut Frame, runner: &DrillRunner) {
     let area = frame.area();
@@ -59,7 +58,7 @@ pub fn draw_keystroke_drill(frame: &mut Frame, runner: &DrillRunner) {
     }
 
     // Status bar
-    let status = Paragraph::new(" [?] Hint  [Ctrl+Q] Quit ")
+    let status = Paragraph::new(" [?] Hint  [Ctrl+G] Reset  [Ctrl+Q] Quit ")
         .alignment(Alignment::Center)
         .style(Style::default().fg(Color::DarkGray));
     frame.render_widget(status, chunks[2]);
@@ -87,10 +86,7 @@ pub fn draw_motion_drill(frame: &mut Frame, runner: &DrillRunner) {
     frame.render_widget(title, chunks[0]);
 
     // Buffer area
-    let target = match &drill.success {
-        SuccessCondition::CursorAt { cursor_at } => Some(cursor_at),
-        _ => None,
-    };
+    let target = drill.success.cursor_at.as_ref();
 
     let mut text_lines: Vec<Line> = Vec::new();
     for (row_idx, line) in state.lines.iter().enumerate() {
@@ -132,7 +128,7 @@ pub fn draw_motion_drill(frame: &mut Frame, runner: &DrillRunner) {
         .unwrap_or_default();
 
     let status = Paragraph::new(format!(
-        " Keystrokes: {}  |  {}  |  [?] Hint  [Ctrl+Q] Quit ",
+        " Keystrokes: {}  |  {}  |  [?] Hint  [Ctrl+G] Reset  [Ctrl+Q] Quit ",
         state.keystrokes, optimal_text
     ))
     .alignment(Alignment::Center)
@@ -140,9 +136,152 @@ pub fn draw_motion_drill(frame: &mut Frame, runner: &DrillRunner) {
     frame.render_widget(status, chunks[2]);
 }
 
+pub fn draw_readline_drill(frame: &mut Frame, runner: &DrillRunner) {
+    let area = frame.area();
+    let drill = &runner.drill;
+    let state = runner.readline_state.as_ref().unwrap();
+    let show_keymap = drill.setup.show_keymap.unwrap_or(false);
+
+    let chunks = Layout::vertical([
+        Constraint::Length(3),
+        Constraint::Min(5),
+        Constraint::Length(1),
+    ])
+    .split(area);
+
+    // Title bar
+    let title = Paragraph::new(format!(" {} — {} ", drill.module, drill.title))
+        .block(Block::default().borders(Borders::BOTTOM))
+        .style(Style::default().fg(Color::Cyan).bold());
+    frame.render_widget(title, chunks[0]);
+
+    // Main content area — optionally split for keymap panel
+    let content_area = if show_keymap {
+        Layout::horizontal([Constraint::Min(30), Constraint::Length(24)])
+            .split(chunks[1])
+    } else {
+        Layout::horizontal([Constraint::Min(30)]).split(chunks[1])
+    };
+
+    // Left side: objective + simulated terminal
+    let left = Layout::vertical([
+        Constraint::Length(3),
+        Constraint::Length(1),
+        Constraint::Length(3),
+        Constraint::Length(1),
+        Constraint::Min(1),
+    ])
+    .split(content_area[0]);
+
+    // Objective
+    let objective = Paragraph::new(drill.objective.description.as_str())
+        .alignment(Alignment::Center)
+        .style(Style::default().fg(Color::White).bold());
+    frame.render_widget(objective, left[0]);
+
+    // Simulated terminal line
+    let prompt = drill.setup.prompt.as_deref().unwrap_or("$ ");
+    let mut spans: Vec<Span> = vec![Span::styled(
+        prompt.to_string(),
+        Style::default().fg(Color::Green).bold(),
+    )];
+
+    for (i, &ch) in state.buffer.iter().enumerate() {
+        let style = if i == state.cursor {
+            Style::default().fg(Color::Black).bg(Color::White)
+        } else {
+            Style::default().fg(Color::White)
+        };
+        spans.push(Span::styled(ch.to_string(), style));
+    }
+    // Show cursor at end of buffer
+    if state.cursor >= state.buffer.len() {
+        spans.push(Span::styled(
+            " ",
+            Style::default().fg(Color::Black).bg(Color::White),
+        ));
+    }
+
+    let terminal_line = Paragraph::new(Line::from(spans)).block(
+        Block::default()
+            .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
+            .style(Style::default()),
+    );
+    frame.render_widget(terminal_line, left[2]);
+
+    // Hints
+    if runner.hint_level > 0 {
+        let mut hint_lines = Vec::new();
+        for i in 1..=runner.hint_level {
+            if let Some(hint) = drill.hints.get(&i.to_string()) {
+                hint_lines.push(Line::from(Span::styled(
+                    format!("  Hint {}: {}", i, hint),
+                    Style::default().fg(Color::Yellow),
+                )));
+            }
+        }
+        let hints = Paragraph::new(hint_lines);
+        frame.render_widget(hints, left[4]);
+    }
+
+    // Keymap panel (right side)
+    if show_keymap && content_area.len() > 1 {
+        let keymap_lines = vec![
+            Line::from(""),
+            keymap_line("Ctrl+A", "go to start"),
+            keymap_line("Ctrl+E", "go to end"),
+            Line::from(""),
+            keymap_line("Alt+B ", "word back"),
+            keymap_line("Alt+F ", "word forward"),
+            Line::from(""),
+            keymap_line("Ctrl+K", "kill to end"),
+            keymap_line("Ctrl+U", "kill to start"),
+            keymap_line("Ctrl+W", "kill word back"),
+            keymap_line("Alt+D ", "kill word fwd"),
+            Line::from(""),
+            keymap_line("Ctrl+Y", "yank (paste)"),
+            keymap_line("Ctrl+D", "delete char"),
+            keymap_line("Ctrl+T", "transpose"),
+        ];
+        let keymap = Paragraph::new(keymap_lines).block(
+            Block::default()
+                .title(" Shortcuts ")
+                .borders(Borders::ALL)
+                .border_type(BorderType::Rounded),
+        );
+        frame.render_widget(keymap, content_area[1]);
+    }
+
+    // Status bar
+    let optimal_text = drill
+        .objective
+        .optimal_keystrokes
+        .map(|o| format!("Optimal: {}", o))
+        .unwrap_or_default();
+
+    let status = Paragraph::new(format!(
+        " Keystrokes: {}  |  {}  |  [Esc] Hint  [Ctrl+G] Reset  [Ctrl+Q] Quit ",
+        state.keystrokes, optimal_text
+    ))
+    .alignment(Alignment::Center)
+    .style(Style::default().fg(Color::DarkGray));
+    frame.render_widget(status, chunks[2]);
+}
+
+fn keymap_line<'a>(shortcut: &'a str, desc: &'a str) -> Line<'a> {
+    Line::from(vec![
+        Span::raw(" "),
+        Span::styled(shortcut, Style::default().fg(Color::Cyan).bold()),
+        Span::raw("  "),
+        Span::styled(desc, Style::default().fg(Color::DarkGray)),
+    ])
+}
+
 pub fn draw_drill_complete(
     frame: &mut Frame,
-    drill_id: &str,
+    drill_title: &str,
+    objective: &str,
     keystrokes: u32,
     optimal: Option<u32>,
     elapsed_secs: f64,
@@ -164,16 +303,16 @@ pub fn draw_drill_complete(
     };
 
     let center = Layout::vertical([
-        Constraint::Percentage(30),
-        Constraint::Length(8),
-        Constraint::Percentage(30),
+        Constraint::Percentage(25),
+        Constraint::Length(11),
+        Constraint::Percentage(25),
     ])
     .split(area);
 
     let horizontal = Layout::horizontal([
-        Constraint::Percentage(20),
-        Constraint::Min(40),
-        Constraint::Percentage(20),
+        Constraint::Percentage(15),
+        Constraint::Min(45),
+        Constraint::Percentage(15),
     ])
     .split(center[1]);
 
@@ -181,6 +320,11 @@ pub fn draw_drill_complete(
         Line::from(Span::styled(
             star_display,
             Style::default().fg(star_color).bold(),
+        )),
+        Line::from(""),
+        Line::from(Span::styled(
+            objective,
+            Style::default().fg(Color::Cyan),
         )),
         Line::from(""),
         Line::from(format!("Keystrokes: {}", keystrokes)),
@@ -199,7 +343,7 @@ pub fn draw_drill_complete(
 
     let result = Paragraph::new(lines).alignment(Alignment::Center).block(
         Block::default()
-            .title(format!(" Drill Complete: {} ", drill_id))
+            .title(format!(" {} ", drill_title))
             .title_alignment(Alignment::Center)
             .borders(Borders::ALL)
             .border_type(BorderType::Rounded),

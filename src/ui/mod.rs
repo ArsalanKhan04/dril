@@ -36,12 +36,15 @@ pub fn draw(frame: &mut Frame, app: &App) {
         Screen::RunningDrill { runner } => {
             if runner.drill.drill_type == "keystroke" {
                 drill_view::draw_keystroke_drill(frame, runner);
+            } else if runner.drill.drill_type == "readline" {
+                drill_view::draw_readline_drill(frame, runner);
             } else {
                 drill_view::draw_motion_drill(frame, runner);
             }
         }
         Screen::DrillComplete {
-            drill_id,
+            drill_title,
+            objective,
             keystrokes,
             optimal,
             elapsed_secs,
@@ -49,7 +52,8 @@ pub fn draw(frame: &mut Frame, app: &App) {
         } => {
             drill_view::draw_drill_complete(
                 frame,
-                drill_id,
+                drill_title,
+                objective,
                 *keystrokes,
                 *optimal,
                 *elapsed_secs,

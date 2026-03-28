@@ -6,6 +6,9 @@ use std::path::PathBuf;
 #[derive(Debug, Default, Serialize, Deserialize)]
 pub struct ProgressStore {
     pub drills: HashMap<String, DrillProgress>,
+    /// Last position: (module_index, drill_index)
+    #[serde(default)]
+    pub last_position: Option<(usize, usize)>,
     #[serde(skip)]
     path: PathBuf,
 }
