@@ -2,6 +2,21 @@
 name = "dril"
 version = "0.1.0"
 edition = "2021"
+description = "Terminal-based drill app for building muscle memory with vim, tmux, bash, and other Linux power-user tools"
+license = "MIT"
+repository = "https://github.com/ArsalanKhan04/dril"
+homepage = "https://github.com/ArsalanKhan04/dril"
+keywords = ["vim", "tmux", "terminal", "tui", "learning"]
+categories = ["command-line-utilities"]
+readme = "README.md"
+include = [
+    "src/**/*",
+    "drills/**/*",
+    "content/**/*",
+    "Cargo.toml",
+    "README.md",
+    "LICENSE",
+]
 
 [dependencies]
 atty = "0.2"

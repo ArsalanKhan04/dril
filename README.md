@@ -37,42 +37,44 @@ More modules planned — see the [curriculum](content.md) for the full 16-module
 
 ## Installation
 
-### Requirements
-
-- Linux or macOS
-- Rust toolchain (1.75+)
-
-### Install Rust (if needed)
+### From crates.io (recommended)
 
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+cargo install dril
+```
+
+### From GitHub
+
+```bash
+cargo install --git https://github.com/ArsalanKhan04/dril
+```
+
+### Prebuilt binaries
+
+Download from [GitHub Releases](https://github.com/ArsalanKhan04/dril/releases) — available for Linux (x86_64, aarch64) and macOS (x86_64, Apple Silicon).
+
+```bash
+# Example: Linux x86_64
+curl -LO https://github.com/ArsalanKhan04/dril/releases/latest/download/dril-v0.1.0-x86_64-unknown-linux-gnu.tar.gz
+tar xzf dril-*.tar.gz
+./dril
 ```
 
 ### Build from source
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/dril.git
+git clone https://github.com/ArsalanKhan04/dril.git
 cd dril
 cargo build --release
+# binary is at target/release/dril
 ```
 
-The binary is at `target/release/dril`.
-
-### Run
-
-Run from the project root (drill definitions are loaded from `./drills/`):
+### Run from source (development)
 
 ```bash
+git clone https://github.com/ArsalanKhan04/dril.git
+cd dril
 cargo run --release
-```
-
-Or copy the binary and data files together:
-
-```bash
-mkdir -p ~/.local/bin/dril-data
-cp target/release/dril ~/.local/bin/
-cp -r drills/ content/ ~/.local/bin/dril-data/
-cd ~/.local/bin/dril-data && ~/.local/bin/dril
 ```
 
 ## Usage
