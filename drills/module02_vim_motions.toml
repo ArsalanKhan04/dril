@@ -1,0 +1,359 @@
+[[drill]]
+id = "vim-hjkl-right"
+module = "2.1"
+title = "Move Right"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = "Hello, world!"
+cursor = [0, 0]
+
+[drill.objective]
+description = "Move the cursor to the comma (,)"
+optimal_keystrokes = 1
+
+[drill.success]
+cursor_at = [0, 5]
+
+[drill.hints]
+1 = "Use 'l' to move right one character"
+2 = "Or use 'f' to find a character: f,"
+
+[[drill]]
+id = "vim-w-motion"
+module = "2.1"
+title = "Word Forward"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = "The quick brown fox jumps over the lazy dog."
+cursor = [0, 0]
+
+[drill.objective]
+description = "Move to the start of 'brown'"
+optimal_keystrokes = 2
+
+[drill.success]
+cursor_at = [0, 10]
+
+[drill.hints]
+1 = "Use 'w' to move forward by one word"
+2 = "You can prefix with a count: '2w'"
+
+[[drill]]
+id = "vim-b-motion"
+module = "2.1"
+title = "Word Backward"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = "The quick brown fox jumps over the lazy dog."
+cursor = [0, 20]
+
+[drill.objective]
+description = "Move to the start of 'quick'"
+optimal_keystrokes = 2
+
+[drill.success]
+cursor_at = [0, 4]
+
+[drill.hints]
+1 = "Use 'b' to move backward by one word"
+2 = "Count prefix works here too: try a count"
+
+[[drill]]
+id = "vim-e-motion"
+module = "2.1"
+title = "Word End"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = "The quick brown fox jumps over the lazy dog."
+cursor = [0, 0]
+
+[drill.objective]
+description = "Move to the end of 'The' (the 'e')"
+optimal_keystrokes = 1
+
+[drill.success]
+cursor_at = [0, 2]
+
+[drill.hints]
+1 = "Use 'e' to move to the end of the current/next word"
+
+[[drill]]
+id = "vim-f-motion"
+module = "2.1"
+title = "Find Character"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 2
+
+[drill.setup]
+buffer = "fn main() { println!(\"hello\"); }"
+cursor = [0, 0]
+
+[drill.objective]
+description = "Jump to the opening parenthesis ("
+optimal_keystrokes = 2
+
+[drill.success]
+cursor_at = [0, 7]
+
+[drill.hints]
+1 = "Use f followed by a character to jump to it"
+2 = "f("
+
+[[drill]]
+id = "vim-0-dollar"
+module = "2.2"
+title = "Line Start and End"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = "    let x = calculate_value(input);"
+cursor = [0, 15]
+
+[drill.objective]
+description = "Move to the very first column of the line"
+optimal_keystrokes = 1
+
+[drill.success]
+cursor_at = [0, 0]
+
+[drill.hints]
+1 = "Use '0' (zero) to go to column 0"
+2 = "'^' goes to first non-blank, '0' goes to column 0"
+
+[[drill]]
+id = "vim-caret"
+module = "2.2"
+title = "First Non-Blank"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = "    let x = calculate_value(input);"
+cursor = [0, 20]
+
+[drill.objective]
+description = "Move to the first non-blank character of the line"
+optimal_keystrokes = 1
+
+[drill.success]
+cursor_at = [0, 4]
+
+[drill.hints]
+1 = "'^' skips leading whitespace"
+2 = "'0' goes to column 0, '^' goes to first non-blank"
+
+[[drill]]
+id = "vim-dollar"
+module = "2.2"
+title = "End of Line"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = "    let x = calculate_value(input);"
+cursor = [0, 4]
+
+[drill.objective]
+description = "Move to the last character of the line"
+optimal_keystrokes = 1
+
+[drill.success]
+cursor_at = [0, 34]
+
+[drill.hints]
+1 = "Use '$' to jump to the end of the line"
+
+[[drill]]
+id = "vim-gg"
+module = "2.2"
+title = "Go to Top of File"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = """fn main() {
+    let x = 1;
+    let y = 2;
+    println!("{}", x + y);
+}"""
+cursor = [3, 0]
+
+[drill.objective]
+description = "Move to the first line of the file"
+optimal_keystrokes = 2
+
+[drill.success]
+cursor_at = [0, 0]
+
+[drill.hints]
+1 = "Two characters, both the same letter"
+2 = "gg"
+
+[[drill]]
+id = "vim-G"
+module = "2.2"
+title = "Go to Bottom of File"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = """fn main() {
+    let x = 1;
+    let y = 2;
+    println!("{}", x + y);
+}"""
+cursor = [0, 0]
+
+[drill.objective]
+description = "Move to the last line of the file"
+optimal_keystrokes = 1
+
+[drill.success]
+cursor_at = [4, 0]
+
+[drill.hints]
+1 = "Capital G jumps to the end of the file"
+
+[[drill]]
+id = "vim-percent"
+module = "2.2"
+title = "Matching Bracket"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 2
+
+[drill.setup]
+buffer = "if (x > 0 && (y < 10 || z == 5)) {"
+cursor = [0, 3]
+
+[drill.objective]
+description = "Jump to the matching closing parenthesis"
+optimal_keystrokes = 1
+
+[drill.success]
+cursor_at = [0, 32]
+
+[drill.hints]
+1 = "This key is on the '5' key with Shift"
+2 = "% jumps between matching brackets"
+
+[[drill]]
+id = "vim-multiline-jk"
+module = "2.1"
+title = "Navigate Lines"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 1
+
+[drill.setup]
+buffer = """line one
+line two
+line three
+line four
+line five"""
+cursor = [0, 0]
+
+[drill.objective]
+description = "Move to the beginning of 'line three'"
+optimal_keystrokes = 2
+
+[drill.success]
+cursor_at = [2, 0]
+
+[drill.hints]
+1 = "Use 'j' to move down one line"
+2 = "2j moves down two lines"
+
+[[drill]]
+id = "vim-t-motion"
+module = "2.1"
+title = "Till Character"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 2
+
+[drill.setup]
+buffer = "let result = compute(x, y, z);"
+cursor = [0, 0]
+
+[drill.objective]
+description = "Move to just before the opening parenthesis"
+optimal_keystrokes = 2
+
+[drill.success]
+cursor_at = [0, 20]
+
+[drill.hints]
+1 = "'t' is like 'f' but stops one character before"
+2 = "t("
+
+[[drill]]
+id = "vim-semicolon-repeat"
+module = "2.1"
+title = "Repeat f/t Motion"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 2
+
+[drill.setup]
+buffer = "a, b, c, d, e, f"
+cursor = [0, 0]
+
+[drill.objective]
+description = "Move to the third comma (before 'd')"
+optimal_keystrokes = 4
+
+[drill.success]
+cursor_at = [0, 9]
+
+[drill.hints]
+1 = "Use 'f,' to find the first comma"
+2 = "Then use ';' to repeat the motion"
+3 = "f, then ; then ; (or 3f,)"
+
+[[drill]]
+id = "vim-paragraph-motion"
+module = "2.2"
+title = "Paragraph Motion"
+mode = "simulation"
+drill_type = "motion"
+difficulty = 2
+
+[drill.setup]
+buffer = """first paragraph line 1
+first paragraph line 2
+
+second paragraph line 1
+second paragraph line 2
+
+third paragraph line 1"""
+cursor = [0, 0]
+
+[drill.objective]
+description = "Move to the blank line after the first paragraph"
+optimal_keystrokes = 1
+
+[drill.success]
+cursor_at = [2, 0]
+
+[drill.hints]
+1 = "'}' moves forward to the next blank line (paragraph boundary)"

@@ -1,0 +1,239 @@
+[[drill]]
+id = "shell-ctrl-a"
+module = "1.1"
+title = "Beginning of Line"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to move cursor to the beginning of the line"
+answer_display = "Ctrl+A"
+
+[drill.success]
+keystroke = { code = "Char", char = "a", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This is a readline shortcut"
+2 = "It uses the Ctrl modifier"
+3 = "Ctrl+A"
+
+[[drill]]
+id = "shell-ctrl-e"
+module = "1.1"
+title = "End of Line"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to move cursor to the end of the line"
+answer_display = "Ctrl+E"
+
+[drill.success]
+keystroke = { code = "Char", char = "e", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This is a readline shortcut"
+2 = "It uses the Ctrl modifier"
+3 = "Ctrl+E"
+
+[[drill]]
+id = "shell-ctrl-w"
+module = "1.1"
+title = "Delete Word Backward"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to delete the word behind the cursor"
+answer_display = "Ctrl+W"
+
+[drill.success]
+keystroke = { code = "Char", char = "w", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This deletes backward, not forward"
+2 = "It uses the Ctrl modifier"
+3 = "Ctrl+W"
+
+[[drill]]
+id = "shell-ctrl-u"
+module = "1.1"
+title = "Delete to Beginning of Line"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to delete from cursor to the beginning of the line"
+answer_display = "Ctrl+U"
+
+[drill.success]
+keystroke = { code = "Char", char = "u", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This clears everything before the cursor"
+2 = "It uses the Ctrl modifier"
+3 = "Ctrl+U"
+
+[[drill]]
+id = "shell-ctrl-k"
+module = "1.1"
+title = "Delete to End of Line"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to delete from cursor to the end of the line"
+answer_display = "Ctrl+K"
+
+[drill.success]
+keystroke = { code = "Char", char = "k", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This kills text forward, not backward"
+2 = "It uses the Ctrl modifier"
+3 = "Ctrl+K"
+
+[[drill]]
+id = "shell-ctrl-y"
+module = "1.1"
+title = "Yank (Paste) Killed Text"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to paste (yank) the last killed text"
+answer_display = "Ctrl+Y"
+
+[drill.success]
+keystroke = { code = "Char", char = "y", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This pastes what Ctrl+K or Ctrl+U killed"
+2 = "Think 'yank' — same concept as vim"
+3 = "Ctrl+Y"
+
+[[drill]]
+id = "shell-ctrl-r"
+module = "1.2"
+title = "Reverse History Search"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to search backward through command history"
+answer_display = "Ctrl+R"
+
+[drill.success]
+keystroke = { code = "Char", char = "r", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This searches your history interactively"
+2 = "'R' for reverse"
+3 = "Ctrl+R"
+
+[[drill]]
+id = "shell-ctrl-l"
+module = "1.1"
+title = "Clear Screen"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to clear the terminal screen"
+answer_display = "Ctrl+L"
+
+[drill.success]
+keystroke = { code = "Char", char = "l", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This is faster than typing 'clear'"
+2 = "It uses the Ctrl modifier"
+3 = "Ctrl+L"
+
+[[drill]]
+id = "shell-ctrl-z"
+module = "1.4"
+title = "Suspend Process"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 1
+
+[drill.objective]
+description = "Press the key to suspend the current foreground process"
+answer_display = "Ctrl+Z"
+
+[drill.success]
+keystroke = { code = "Char", char = "z", modifiers = ["Control"] }
+
+[drill.hints]
+1 = "This suspends, not kills"
+2 = "Use 'fg' to resume after this"
+3 = "Ctrl+Z"
+
+[[drill]]
+id = "shell-alt-b"
+module = "1.1"
+title = "Move Back One Word"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 2
+
+[drill.objective]
+description = "Press the key to move the cursor backward one word"
+answer_display = "Alt+B"
+
+[drill.success]
+keystroke = { code = "Char", char = "b", modifiers = ["Alt"] }
+
+[drill.hints]
+1 = "This uses the Alt modifier, not Ctrl"
+2 = "'B' for backward"
+3 = "Alt+B"
+
+[[drill]]
+id = "shell-alt-f"
+module = "1.1"
+title = "Move Forward One Word"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 2
+
+[drill.objective]
+description = "Press the key to move the cursor forward one word"
+answer_display = "Alt+F"
+
+[drill.success]
+keystroke = { code = "Char", char = "f", modifiers = ["Alt"] }
+
+[drill.hints]
+1 = "This uses the Alt modifier, not Ctrl"
+2 = "'F' for forward"
+3 = "Alt+F"
+
+[[drill]]
+id = "shell-alt-d"
+module = "1.1"
+title = "Delete Word Forward"
+mode = "simulation"
+drill_type = "keystroke"
+difficulty = 2
+
+[drill.objective]
+description = "Press the key to delete the word ahead of the cursor"
+answer_display = "Alt+D"
+
+[drill.success]
+keystroke = { code = "Char", char = "d", modifiers = ["Alt"] }
+
+[drill.hints]
+1 = "This deletes forward, unlike Ctrl+W which deletes backward"
+2 = "Uses Alt modifier"
+3 = "Alt+D"
